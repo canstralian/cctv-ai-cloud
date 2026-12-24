@@ -34,8 +34,10 @@ jobs:
 
       - name: Install dependencies
         # npm ci, not install: fails if package-lock.json drifts from
-        # package.json instead of silently rewriting it.
-        run: npm ci --no-audit --no-fund
+        # package.json instead of silently rewriting it. --ignore-scripts:
+        # dependency lifecycle scripts never run in CI; the lockfile's only
+        # install script is fsevents (macOS-only), and lint/build need none.
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: ESLint
         run: npm run lint
