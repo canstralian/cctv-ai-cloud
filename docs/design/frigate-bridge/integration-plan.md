@@ -55,6 +55,8 @@ can merge before the bridge exists.
   - Health turns unhealthy only on the stated conditions. That includes MQTT
     up and catch-up OK while every API `PUT` fails, which must be
     unhealthy; an idle site must stay healthy.
+    Also: every event `PUT` succeeds but every required thumbnail upload
+    gives up, which must be unhealthy too.
 - **End to end (manual, once):**
   1. Stop the API.
   2. Walk past the camera.

@@ -67,17 +67,17 @@ jobs:
             *) echo "Event '$EVENT' runs all services."; all; exit 0 ;;
           esac
 
+          # The selector is tested before it is trusted.
+          bash .github/scripts/test-select-services.sh
+
           # --no-renames: a rename is reported as delete + add, so moving a
           # file out of api/ or web/ still selects that service. With rename
           # detection on, only the destination path would be listed.
-          files=$(git diff --no-renames --name-only "$range")
-          printf 'Changed files:\n%s\n' "$files"
-
-          # ci.yml and the gate scripts count for both: changing the
-          # orchestration must prove it still runs every service.
-          match() { grep -qE "$1" <<< "$files" && echo true || echo false; }
-          echo "api=$(match '^(api/|scripts/|docker-compose\.yml$|\.github/workflows/(api-validation|ci)\.yml$|\.github/scripts/)')" >> "$GITHUB_OUTPUT"
-          echo "web=$(match '^(web/|\.github/workflows/(web-validation|ci)\.yml$|\.github/scripts/)')" >> "$GITHUB_OUTPUT"
+          # -z: NUL-separated, unquoted paths; see select-services.sh.
+          echo "Changed files:"
+          git diff --no-renames --name-only -z "$range" | tr '\0' '\n'
+          git diff --no-renames --name-only -z "$range" \
+            | bash .github/scripts/select-services.sh >> "$GITHUB_OUTPUT"
 
   api:
     name: API

@@ -291,7 +291,9 @@ class HealthSnapshot:
     reconciliation_status: Literal["ok", "failed", "never"]
     queue_depth: int
     oldest_pending_age_s: float | None  # None when the queue is empty
-    consecutive_give_ups: int  # reset to 0 by any successful delivery
+    # Per work item (event upsert + its required thumbnail): +1 when any required
+    # delivery exhausts its retries; reset to 0 only when all of them succeed.
+    consecutive_give_ups: int
     counters: dict[str, int]
 
     def is_healthy(self, now: datetime) -> bool:

@@ -243,8 +243,11 @@ unhealthy = !mqtt_connected for > 60 s
 
 The compose health check calls `/healthz`. The two delivery conditions only
 trigger when there **is** work: a quiet site has an empty queue
-(`oldest_pending_age_s` null) and no attempts, so it stays healthy. Any
-successful delivery resets `consecutive_give_ups` to 0. So with MQTT up and
+(`oldest_pending_age_s` null) and no attempts, so it stays healthy. The counter is per **work item**: one event upsert plus the thumbnail it
+requires, if any. A work item counts one give-up when any required delivery
+exhausts its retry budget with `API_UNAVAILABLE`, and resets the counter to 0
+only when all of its required deliveries succeed. A successful event `PUT`
+therefore cannot hide a failing thumbnail upload. So with MQTT up and
 catch-up succeeding, an API that rejects or drops every `PUT` still turns the
 bridge unhealthy within about three delivery deadlines.
 
